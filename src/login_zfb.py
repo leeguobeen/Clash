@@ -25,9 +25,13 @@ driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () =>
 driver.get("http://zfb.plus/index/index.php")
 time.sleep(3)
 
-# 定位元素并输入账号密码
-username = driver.find_element(By.ID, "zhanghao")
-password = driver.find_element(By.CSS_SELECTOR, "input[type='password']")
+# 定位元素并输入账号密码（使用显式等待）
+username = WebDriverWait(driver, 10).until(
+    EC.presence_of_element_located((By.ID, "zhanghao"))
+)
+password = WebDriverWait(driver, 10).until(
+    EC.presence_of_element_located((By.CSS_SELECTOR, "input[type='password']"))
+)
 username.send_keys("18266800878")
 password.send_keys("18266800878")
 
@@ -105,4 +109,3 @@ print("退出登录！")
 time.sleep(3)
 
 driver.quit()
-     
