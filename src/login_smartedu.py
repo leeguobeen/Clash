@@ -60,10 +60,8 @@ slider = WebDriverWait(driver, 10).until(
     #     '//div[contains(@class, "tc-fg-item") and @aria-label="拖动下方滑块完成拼图"]'))
     # )
     
-#bg_image = driver.find_element(By.CSS_SELECTOR, "#slideBg").get_attribute("src")  # 背景图URL[4]()
-# bg_image = WebDriverWait(driver, 10).until(
-#     EC.presence_of_element_located((By.CSS_SELECTOR, "#slideBg").get_attribute("src"))
-# )
+bg_image =  driver.find_element(By.ID, "slideBg")
+
 
 # 下载并读取背景图与缺口图
 # bg_img = cv2.imread('background.png', 0)  # 灰度处理
@@ -81,10 +79,6 @@ action.move_by_offset(gap_x*0.5, 0).pause(0.1)
 action.move_by_offset(gap_x*0.2, 0).perform()
 action.release().perform()
 
-# actions = ActionChains(driver)
-# actions.click_and_hold(slider).perform()   # 按住滑块 
-# actions.move_by_offset(300,  0).perform()  # 水平移动300像素 
-# actions.release().perform()   # 释放鼠标 
 
 # 切换回主文档（重要！）
 driver.switch_to.default_content()
@@ -112,4 +106,3 @@ def generate_slider_track(distance):
         track.append(round(move))  # 将当前步移动距离添加到轨迹列表中
         v0 = v  # 更新速度
     return track  # 返回生成的滑动轨迹
-
