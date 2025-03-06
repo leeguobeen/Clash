@@ -7,11 +7,14 @@ import numpy as np
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+
 def download_image(url, file_name):
     """下载验证码图片"""
     import requests
+
     with open(file_name, "wb") as f:
         f.write(requests.get(url).content)
+
 
 def get_distance(bg_path, slide_path):
     """计算滑块需要移动的距离"""
@@ -25,6 +28,7 @@ def get_distance(bg_path, slide_path):
 
     # 返回滑块距离
     return max_loc[0]
+
 
 def generate_tracks(distance):
     """生成滑动轨迹"""
@@ -45,6 +49,7 @@ def generate_tracks(distance):
         tracks.append(round(move))
     return tracks
 
+
 def slide_verify(driver, slider, distance):
     """模拟拖动滑块"""
     ActionChains(driver).click_and_hold(slider).perform()
@@ -53,11 +58,13 @@ def slide_verify(driver, slider, distance):
     time.sleep(0.5)
     ActionChains(driver).release().perform()
 
+
 def get_bg_url(element):
     """从元素中提取背景图片 URL"""
     style = element.get_attribute("style")
     bg_url = style.split("url(")[1].split(")")[0].strip('"')
     return bg_url
+
 
 def main():
     options = webdriver.ChromeOptions()
@@ -70,7 +77,9 @@ def main():
     driver = webdriver.Chrome(options=options)
     # driver = webdriver.Firefox(options=options)
     # 覆盖navigator.webdriver 属性
-    driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+    driver.execute_script(
+        "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
+    )
 
     # options.add_experimental_option("detach", True)  # 关键参数
     driver = webdriver.Chrome(options=options)
@@ -101,14 +110,13 @@ def main():
     # 找到背景图片元素
     bg_element = driver.find_element(By.ID, "slideBg")
     bg_url = get_bg_url(bg_element)
-    
+
     # slide_url = driver.find_element(By.CSS_SELECTOR, "div.slider img").get_attribute("src")
     # 找到滑块图片元素
     slide_element = driver.find_element(By.CSS_SELECTOR, ".tc-fg-item img")
     # 提取滑块图片 URL
     slide_url = slide_element.get_attribute("src")
 
-    
     download_image(bg_url, "bg.png")
     download_image(slide_url, "slide.png")
 
@@ -117,8 +125,12 @@ def main():
 
     # 找到滑块元素
     slider = WebDriverWait(driver, 10).until(
-        EC.presence_of_element_located((By.XPATH, 
-         '//div[contains(@class, "tc-fg-item") and @aria-label="拖动下方滑块完成拼图"]'))
+        EC.presence_of_element_located(
+            (
+                By.XPATH,
+                '//div[contains(@class, "tc-fg-item") and @aria-label="拖动下方滑块完成拼图"]',
+            )
+        )
     )
 
     # 拖动滑块
@@ -130,6 +142,7 @@ def main():
 
     # 关闭浏览器
     driver.quit()
+
 
 if __name__ == "__main__":
     main()

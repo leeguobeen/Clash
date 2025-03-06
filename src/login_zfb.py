@@ -20,7 +20,9 @@ options.add_argument("--disable-dev-shm-usage")
 driver = webdriver.Chrome(options=options)
 # driver = webdriver.Firefox(options=options)
 # 覆盖navigator.webdriver 属性
-driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+driver.execute_script(
+    "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
+)
 
 driver.get("http://zfb.plus/index/index.php")
 time.sleep(3)
@@ -72,7 +74,12 @@ driver.switch_to.frame(iframe)
 time.sleep(3)
 
 xinXiTianXie = WebDriverWait(driver, 10).until(
-    EC.presence_of_element_located((By.XPATH, "//input[contains(@placeholder,'手机号') and @class='el-input__inner']"))
+    EC.presence_of_element_located(
+        (
+            By.XPATH,
+            "//input[contains(@placeholder,'手机号') and @class='el-input__inner']",
+        )
+    )
 )
 
 # xinXiTianXie = driver.find_element(By.XPATH, "//input[contains(@placeholder,'手机号') and @class='el-input__inner']")
@@ -87,7 +94,12 @@ print("输入手机号码！")
 # button = driver.find_element(By.XPATH, "//button[contains(@class,'el-button--primary') and .//span[text()='立即查询']]")
 time.sleep(3)
 lijichaxun = WebDriverWait(driver, 10).until(
-    EC.presence_of_element_located((By.XPATH, "//button[contains(@class,'el-button--primary') and .//span[text()='立即查询']]"))
+    EC.presence_of_element_located(
+        (
+            By.XPATH,
+            "//button[contains(@class,'el-button--primary') and .//span[text()='立即查询']]",
+        )
+    )
 )
 lijichaxun.click()
 print("立即查询！")
