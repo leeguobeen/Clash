@@ -22,25 +22,21 @@ def download_image(url, file_name):
         with open(file_name, "wb") as f:
             f.write(requests.get(url).content)
 
-def get_distance(bg_path, slide_path):
+def get_distance(gap_path, slide_path):
     """计算滑块需要移动的距离"""
-    # 读取背景图和滑块图
-    bg = cv2.imread(bg_path, 0)
+    # 读取缺口图和滑块图
+    gap = cv2.imread(gap_path, 0)
     slide = cv2.imread(slide_path, 0)
     
-    print(f"背景图尺寸: {bg.shape}")
+    print(f"缺口图尺寸: {gap.shape}")
     print(f"滑块图尺寸: {slide.shape}")
 
-    # 确保滑块图尺寸小于背景图
-    if slide.shape[0] > bg.shape[0] or slide.shape[1] > bg.shape[1]:
-        raise ValueError("滑块图尺寸大于背景图")
+    # 确保滑块图尺寸与缺口图匹配
+    if slide.shape != gap.shape:
+        raise ValueError("滑块图与缺口图尺寸不匹配")
     
-    # 计算搜索区域宽度
-    search_width = bg.shape[1] - slide.shape[1]
-    
-    # 在有效区域内进行模板匹配
-    bg_roi = bg[:, :search_width]
-    result = cv2.matchTemplate(bg_roi, slide, cv2.TM_CCOEFF_NORMED)
+    # 进行模板匹配
+    result = cv2.matchTemplate(gap, slide, cv2.TM_CCOEFF_NORMED)
     min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(result)
     
     print(f"匹配结果: min_val={min_val}, max_val={max_val}")
@@ -79,12 +75,12 @@ def slide_verify(driver, slider, distance):
         # 如果找不到.tc-drag-track，尝试更通用的选择器
         container = driver.find_element(By.CSS_SELECTOR, ".tc-drag")
     container_width = container.size['width']
-    
+
     # 确保距离不超过容器宽度
     if distance > container_width:
         print(f"调整距离: {distance} -> {container_width}")
         distance = container_width
-    
+
     ActionChains(driver).click_and_hold(slider).perform()
     for track in generate_tracks(distance):
         ActionChains(driver).move_by_offset(track, 0).perform()
@@ -104,21 +100,19 @@ def main():
     options.add_experimental_option("excludeSwitches", ["enable-automation"])
     options.add_argument("--disable-dev-shm-usage")
     # options.add_argument("--headless=new")   # 新版Chrome推荐写法
-    # firefox_options.add_argument("-headless")   # 旧版写法仍有效
     driver = webdriver.Chrome(options=options)
-    # driver = webdriver.Firefox(options=options)
     # 覆盖navigator.webdriver 属性
     driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
 
-    # options.add_experimental_option("detach", True)  # 关键参数
-    driver = webdriver.Chrome(options=options)
-
     driver.get("https://auth.smartedu.cn/uias/login")
 
-    # 定位元素并输入账号密码
+    # 通过ID定位用户名输入框元素
     username = driver.find_element(By.ID, "username")
+    # 通过ID定位密码输入框元素
     password = driver.find_element(By.ID, "tmpPassword")
+    # 向用户名输入框发送登录账号
     username.send_keys("15869949806")
+    # 向密码输入框发送登录密码
     password.send_keys("Aqwerasdf1")
 
     # 直接勾选
@@ -127,6 +121,7 @@ def main():
     # 提交表单
     driver.find_element(By.ID, "loginBtn").click()
 
+    # 等待 iframe 加载并切换
     iframe = WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//iframe[@id='tcaptcha_iframe_dy']"))
     )
@@ -134,16 +129,13 @@ def main():
     driver.switch_to.frame(iframe)  # 切换至验证码框架[3]()
     time.sleep(3)
 
-    # 获取背景图和滑块图
-    # bg_url = driver.find_element(By.ID, "slideBg").value_of_css_property("background-image").split('"')[1]
     # 找到背景图片元素
     bg_element = driver.find_element(By.ID, "slideBg")
     bg_url = get_bg_url(bg_element)
     
-    # slide_url = driver.find_element(By.CSS_SELECTOR, "div.slider img").get_attribute("src")
     # 找到滑块图片元素
     try:
-        slide_element = driver.find_element(By.CSS_SELECTOR, ".tc-fg-item img")
+        slide_element = driver.find_element(By.CSS_SELECTOR, '.tc-fg-item:not(.tc-slider-normal)')
         slide_url = slide_element.get_attribute("src")
         
         if not slide_url:
@@ -163,7 +155,7 @@ def main():
 
     # 计算滑块需要移动的距离
     distance = get_distance("bg.png", "slide.png")
-
+    
     # 找到滑块元素
     slider = WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, 
@@ -177,6 +169,12 @@ def main():
     time.sleep(3)
     print("验证码处理完成")
 
+    # 切换回主文档（重要！）
+    driver.switch_to.default_content()
+    # 关闭浏览器
+
+    # 切换回主文档（重要！）
+    driver.switch_to.default_content()
     # 关闭浏览器
     driver.quit()
 

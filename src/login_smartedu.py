@@ -9,9 +9,6 @@ from selenium.webdriver.support import expected_conditions as EC
 import time
 
 options = webdriver.ChromeOptions()
-# options = webdriver.FirefoxOptions()
-
-# options = webdriver.ChromeOptions()
 # 移除自动化控制标志
 options.add_argument("--disable-blink-features=AutomationControlled")
 options.add_experimental_option("excludeSwitches", ["enable-automation"])
@@ -19,7 +16,6 @@ options.add_argument("--disable-dev-shm-usage")
 # options.add_argument("--headless=new")   # 新版Chrome推荐写法
 # firefox_options.add_argument("-headless")   # 旧版写法仍有效
 driver = webdriver.Chrome(options=options)
-# driver = webdriver.Firefox(options=options)
 # 覆盖navigator.webdriver 属性
 driver.execute_script(
     "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
@@ -42,8 +38,6 @@ driver.find_element(By.ID, "agreementCheckbox").click()
 # 提交表单
 driver.find_element(By.ID, "loginBtn").click()
 
-# iframe = driver.find_element(By.XPATH, "//iframe[@id='tcaptcha_iframe_dy']")
-
 iframe = WebDriverWait(driver, 10).until(
     EC.presence_of_element_located((By.XPATH, "//iframe[@id='tcaptcha_iframe_dy']"))
 )
@@ -51,7 +45,7 @@ iframe = WebDriverWait(driver, 10).until(
 driver.switch_to.frame(iframe)  # 切换至验证码框架[3]()
 time.sleep(3)
 
-# slider = driver.find_element(By.CSS_SELECTOR, ".tcaptchatc-fg-item.tc-slider-normal_drag_button")  # 滑块元素
+# 找到并获取��动滑块元素[4]()
 slider = WebDriverWait(driver, 10).until(
     EC.presence_of_element_located(
         (
@@ -61,22 +55,19 @@ slider = WebDriverWait(driver, 10).until(
     )
 )
 
-# element = WebDriverWait(driver, 10).until(
-#     EC.presence_of_element_located((By.XPATH,
-#     '//div[contains(@class, "tc-fg-item") and @aria-label="拖动下方滑块完成拼图"]'))
-# )
-
+# 获取背景图和缺口图[5]()
 bg_image = driver.find_element(By.ID, "slideBg")
 
-
 # 下载并读取背景图与缺口图
-# bg_img = cv2.imread('background.png', 0)  # 灰度处理
-# gap_img = cv2.imread('gap.png', 0)
+bg_img = cv2.imread('background.png', 0)  # 灰度处理
+gap_img = cv2.imread('gap.png', 0)
 # 通过模板匹配计算缺口位置
-# result = cv2.matchTemplate(bg_img, gap_img, cv2.TM_CCOEFF_NORMED)
-# _, max_val, _, max_loc = cv2.minMaxLoc(result)
-# gap_x = max_loc[0]()  # 获取缺口X坐标[2](*args
-gap_x = 250  #
+result = cv2.matchTemplate(bg_img, gap_img, cv2.TM_CCOEFF_NORMED)
+_, max_val, _, max_loc = cv2.minMaxLoc(result)
+gap_x = max_loc[0]()  # 获取缺口X坐标[2](*args
+print("缺口位置：", gap_x)
+
+# gap_x = 250  #
 action = ActionChains(driver)
 action.click_and_hold(slider).perform()
 # 分段移动模拟真人操作（加速-减速）
