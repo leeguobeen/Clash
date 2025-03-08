@@ -133,33 +133,6 @@ def main():
     # 找到背景图片元素
     bg_element = driver.find_element(By.ID, "slideBg")
     bg_url = get_bg_url(bg_element)
-    
-
-
-
-    # # 定位三个元素
-    # elements = driver.find_elements(By.CSS_SELECTOR, '.tc-fg-item')
-    # #  遍历元素并提取图片
-    # for i, element in enumerate(elements):
-    #     try:
-    #         # 获取 background-image URL
-    #         slide_element = element.value_of_css_property('background-image')
-    #         # 提取 URL 部分
-    #         slide_url = slide_element.split('url("')[1].split('")')[0]
-
-    #         # 下载图片
-    #         response = requests.get(bg_url)
-    #         if response.status_code == 200:
-    #             with open(f'image_{i+1}.png', 'wb') as f:
-    #                 f.write(response.content)
-    #             print(f"图片 {i+1} 下载成功！")
-    #         else:
-    #             print(f"图片 {i+1} 下载失败，状态码：{response.status_code}")
-    #     except Exception as e:
-    #         print(f"提取图片 {i+1} 失败：{e}")
-
-
-
 
     # 找到滑块图片元素
     try:
