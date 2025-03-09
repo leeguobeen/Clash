@@ -59,8 +59,8 @@ slider = WebDriverWait(driver, 10).until(
 bg_image = driver.find_element(By.ID, "slideBg")
 
 # 下载并读取背景图与缺口图
-bg_img = cv2.imread('background.png', 0)  # 灰度处理
-gap_img = cv2.imread('gap.png', 0)
+bg_img = cv2.imread("background.png", 0)  # 灰度处理
+gap_img = cv2.imread("gap.png", 0)
 # 通过模板匹配计算缺口位置
 result = cv2.matchTemplate(bg_img, gap_img, cv2.TM_CCOEFF_NORMED)
 _, max_val, _, max_loc = cv2.minMaxLoc(result)

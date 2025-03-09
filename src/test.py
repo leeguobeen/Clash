@@ -8,11 +8,13 @@ import requests
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+
 def download_image(url, file_name):
     """下载验证码图片"""
     if url.startswith("data:"):
         # Handle base64 encoded data URI
         import base64
+
         header, data = url.split(",", 1)
         image_data = base64.b64decode(data)
         with open(file_name, "wb") as f:
@@ -20,26 +22,28 @@ def download_image(url, file_name):
     else:
         # Handle regular HTTP URL
         import requests
+
         with open(file_name, "wb") as f:
             f.write(requests.get(url).content)
+
 
 def get_distance(gap_path, slide_path):
     """计算滑块需要移动的距离"""
     # 读取缺口图和滑块图
     gap = cv2.imread(gap_path, 0)
     slide = cv2.imread(slide_path, 0)
-    
+
     print(f"缺口图尺寸: {gap.shape}")
     print(f"滑块图尺寸: {slide.shape}")
 
     # 确保滑块图尺寸与缺口图匹配
     if slide.shape != gap.shape:
         raise ValueError("滑块图与缺口图尺寸不匹配")
-    
+
     # 进行模板匹配
     result = cv2.matchTemplate(gap, slide, cv2.TM_CCOEFF_NORMED)
     min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(result)
-    
+
     print(f"匹配结果: min_val={min_val}, max_val={max_val}")
     print(f"最佳匹配位置: {max_loc}")
 
@@ -47,6 +51,7 @@ def get_distance(gap_path, slide_path):
     distance = max_loc[0]
     print(f"计算距离: {distance}")
     return distance
+
 
 def generate_tracks(distance):
     """生成滑动轨迹"""
@@ -67,6 +72,7 @@ def generate_tracks(distance):
         tracks.append(round(move))
     return tracks
 
+
 def slide_verify(driver, slider, distance):
     """模拟拖动滑块"""
     # 获取滑块容器的宽度
@@ -75,7 +81,7 @@ def slide_verify(driver, slider, distance):
     except:
         # 如果找不到.tc-drag-track，尝试更通用的选择器
         container = driver.find_element(By.CSS_SELECTOR, ".tc-drag")
-    container_width = container.size['width']
+    container_width = container.size["width"]
 
     # 确保距离不超过容器宽度
     if distance > container_width:
@@ -88,11 +94,13 @@ def slide_verify(driver, slider, distance):
     time.sleep(0.5)
     ActionChains(driver).release().perform()
 
+
 def get_bg_url(element):
     """从元素中提取背景图片 URL"""
     style = element.get_attribute("style")
     bg_url = style.split("url(")[1].split(")")[0].strip('"')
     return bg_url
+
 
 def main():
     options = webdriver.ChromeOptions()
@@ -103,7 +111,9 @@ def main():
     # options.add_argument("--headless=new")   # 新版Chrome推荐写法
     driver = webdriver.Chrome(options=options)
     # 覆盖navigator.webdriver 属性
-    driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+    driver.execute_script(
+        "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
+    )
 
     driver.get("https://auth.smartedu.cn/uias/login")
 
@@ -136,18 +146,20 @@ def main():
 
     # 找到滑块图片元素
     try:
-        slide_element = driver.find_element(By.CSS_SELECTOR, '.tc-fg-item:not(.tc-slider-normal)')
+        slide_element = driver.find_element(
+            By.CSS_SELECTOR, ".tc-fg-item:not(.tc-slider-normal)"
+        )
         slide_url = slide_element.get_attribute("src")
-        
+
         if not slide_url:
             # 如果直接获取src失败，尝试从style中提取
             style = slide_element.get_attribute("style")
             print(f"slide style: {style}")
             slide_url = style.split("url(")[1].split(")")[0].strip('"')
-            
+
         if not slide_url:
             raise Exception("无法获取滑块图片URL")
-            
+
     except Exception as e:
         print(f"获取滑块图片失败: {str(e)}")
         raise
@@ -157,11 +169,15 @@ def main():
 
     # 计算滑块需要移动的距离
     distance = get_distance("bg.png", "slide.png")
-    
+
     # 找到滑块元素
     slider = WebDriverWait(driver, 10).until(
-        EC.presence_of_element_located((By.XPATH, 
-         '//div[contains(@class, "tc-fg-item") and @aria-label="拖动下方滑块完成拼图"]'))
+        EC.presence_of_element_located(
+            (
+                By.XPATH,
+                '//div[contains(@class, "tc-fg-item") and @aria-label="拖动下方滑块完成拼图"]',
+            )
+        )
     )
 
     # 拖动滑块
@@ -179,6 +195,7 @@ def main():
     driver.switch_to.default_content()
     # 关闭浏览器
     driver.quit()
+
 
 if __name__ == "__main__":
     main()
