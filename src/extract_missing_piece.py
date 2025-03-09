@@ -1,37 +1,41 @@
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image
 
-def extract_missing_piece(slide_path, output_path="missing_piece.png"):
+def crop_images(image_path, offset_x, offset_y, width, height, output_prefix="cropped_image"):
     try:
-        slide = Image.open(slide_path).convert("RGB")
+        img = Image.open(image_path)
     except FileNotFoundError:
-        print(f"Error: Slide image not found at {slide_path}")
+        print(f"Error: Image not found at {image_path}")
         return
 
-    width, height = slide.size
+    # Define the coordinates for the three images (adjust as needed)
+    image_coords = [
+        (100, 100),  # Assumed coordinates for the first image
+        (200, 200),  # Assumed coordinates for the second image
+        (300, 300),  # Assumed coordinates for the third image
+    ]
 
-    # Find the bounding box of the missing piece
-    bbox = None
-    for x in range(width):
-        for y in range(height):
-            pixel = slide.getpixel((x, y))
-            # Check if the pixel is "transparent" or has a specific color indicating the missing piece
-            # This is a placeholder, you'll need to adjust the color condition based on your image
-            if pixel[0] > 200 and pixel[1] > 200 and pixel[2] > 200:  # Example: Check for near-white pixels
-                bbox = (x, y, width, height)
-                break
-        if bbox:
-            break
+    for i, (x, y) in enumerate(image_coords):
+        # Calculate the cropping box
+        box = (
+            x + offset_x,
+            y + offset_y,
+            x + offset_x + width,
+            y + offset_y + height,
+        )
 
-    if not bbox:
-        print("Error: Could not find the missing piece in the slide image.")
-        return
+        # Crop the image
+        cropped_img = img.crop(box)
 
-    # Extract the missing piece
-    missing_piece = slide.crop(bbox)
-
-    # Save the missing piece
-    missing_piece.save(output_path)
-    print(f"Missing piece extracted and saved to {output_path}")
+        # Save the cropped image
+        output_path = f"{output_prefix}_{i+1}.png"
+        cropped_img.save(output_path)
+        print(f"Cropped image {i+1} saved to {output_path}")
 
 if __name__ == "__main__":
-    extract_missing_piece("slide.png")
+    # Example usage:
+    image_path = "slide.png"
+    offset_x = -58.3333
+    offset_y = -204.167
+    width = 50
+    height = 50
+    crop_images(image_path, offset_x, offset_y, width, height)
