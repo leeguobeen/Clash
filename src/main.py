@@ -76,7 +76,6 @@ def extract_style_info(style_str):
 
     return style_info
 
-
 def process_slide_image(slide_path, bg_path, style_info):
     """根据样式信息处理滑块图片"""
     from PIL import Image
@@ -160,7 +159,6 @@ def get_distance(gap_path, slide_path, slide_info=None):
     cv2.rectangle(bg_img, top_left, bottom_right, (0, 255, 0), 2)
     cv2.imwrite('debug_match.png', bg_img)
     return distance
-
 
 def generate_tracks(distance):
     """生成滑动轨迹"""
