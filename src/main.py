@@ -7,22 +7,20 @@ import numpy as np
 import requests
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+import base64
+from PIL import Image
 
 
 def download_image(url, file_name):
     """下载验证码图片"""
     if url.startswith("data:"):
         # Handle base64 encoded data URI
-        import base64
-
         header, data = url.split(",", 1)
         image_data = base64.b64decode(data)
         with open(file_name, "wb") as f:
             f.write(image_data)
     else:
         # Handle regular HTTP URL
-        import requests
-
         with open(file_name, "wb") as f:
             f.write(requests.get(url).content)
 
@@ -78,8 +76,6 @@ def extract_style_info(style_str):
 
 def process_slide_image(slide_path, bg_path, style_info):
     """根据样式信息处理滑块图片"""
-    from PIL import Image
-
     # 读取原始图片
     slide_img = Image.open(slide_path)
 
@@ -115,9 +111,6 @@ def process_slide_image(slide_path, bg_path, style_info):
         return None
 def get_distance(gap_path, slide_path, slide_info=None):
     """计算滑块需要移动的距离"""
-    import cv2
-    import numpy as np
-
     # 读取背景图和滑块图
     bg_img = cv2.imread(gap_path)
     slide_img = cv2.imread(slide_path)
